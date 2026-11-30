@@ -21,7 +21,7 @@ void setup() {
     Serial.begin(115200);
     connectWifi(ssid, password);
 
-    clientApex.setCACert(apex_cert); // activate certificate for connection
+    clientApex.setCACert(ORACLE_APEX_CERTIFICATE);
     ApexBridge apex = ApexBridge(schema, base_path, clientApex);
 
     // /pls/apex/<your-schema>/<your-module>/<your-resource>

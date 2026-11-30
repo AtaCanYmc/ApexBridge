@@ -1,0 +1,13 @@
+{
+  "release-type": "simple",
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "component": "ApexBridge",
+      "extra-files": [
+        "library.json",
+        "library.properties"
+      ]
+    }
+  }
+}

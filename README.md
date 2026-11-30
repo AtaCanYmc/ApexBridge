@@ -1,103 +1,121 @@
-# ApexBridge for ESP Devices
+# ApexBridge
 
-ApexBridge is a lightweight and efficient library designed for ESP8266 and ESP32 devices to seamlessly interact with Oracle APEX RESTful services. It simplifies sending authenticated HTTP requests and managing API endpoints securely.
+[![CI](https://github.com/AtaCanYmc/ApexBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/ApexBridge/actions/workflows/ci.yml)
 
-## ✨ Features
-- 🔗 **Seamless API Communication**: Easily interact with Oracle APEX RESTful services.
-- 🔒 **Secure Connections**: Supports HTTPS with certificate validation.
-- 🔑 **Token-Based Authentication**: Handles Bearer token authentication.
-- 🛠 **Built-in URL Management**: Automatically constructs request URLs based on schema, module, and resources.
-- ⚡ **Lightweight & Efficient**: Designed for low-power IoT devices.
+ApexBridge is an Arduino C++ library for ESP8266 and ESP32 boards. It sends HTTPS GET and POST requests to Oracle APEX RESTful Service endpoints and parses JSON responses with ArduinoJson.
 
-## 📦 Installation
-1. Copy the `ApexBridge.h` and `ApexBridge.cpp` files into your Arduino project folder.
-2. Include them in your sketch.
+## Table of contents
 
-## 🔧 Dependencies
-This library relies on the following:
-- [`WiFiClientSecure`](https://www.arduino.cc/reference/en/libraries/wificlientsecure/) for HTTPS requests.
-- [`ArduinoJson`](https://arduinojson.org/) for parsing JSON responses.
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [API](#api)
+- [Request behavior](#request-behavior)
+- [Examples](#examples)
+- [PlatformIO](#platformio)
+- [Contributing and security](#contributing-and-security)
+- [License](#license)
 
-## 🚀 Getting Started
-### 1️⃣ Include the Library
+## Features
+
+- Builds endpoint paths from a schema, module, and resource.
+- Adds a Bearer authorization header when a token is set.
+- Sends GET requests and JSON POST requests.
+- Accepts a caller-configured Arduino `Client` for the HTTPS connection.
+
+## Requirements
+
+| Requirement | Details |
+| --- | --- |
+| Boards | ESP8266 or ESP32 |
+| Framework | Arduino |
+| Dependency | ArduinoJson 6.19.4 or later in the 6.x series |
+| Endpoint host | `apex.oracle.com`, port `443` |
+
+The client passed to `ApexBridge` must establish a TLS connection and validate the server certificate. ApexBridge does not configure TLS verification. The ESP8266 example configures the supplied root certificate with `setTrustAnchors`.
+
+## Installation
+
+Download the repository ZIP, then add it in the Arduino IDE with **Sketch > Include Library > Add .ZIP Library**. Install ArduinoJson 6 from the Arduino Library Manager. Restart the IDE if the library list was already open.
+
+## Quick start
+
+Use the ESP8266 sketch in [`examples/ESP8266/basic-read-time.ino`](examples/ESP8266/basic-read-time.ino):
+
+1. Select an ESP8266 board in the Arduino IDE.
+2. Replace `<your-ssid>`, `<your-password>`, and `<your-schema>` with your Wi-Fi credentials and APEX schema.
+3. Confirm that the APEX workspace exposes the `time/now` resource used by the sketch.
+4. Build and upload the sketch.
+
+The sketch configures certificate validation, connects to Wi-Fi, requests `/pls/apex/<schema>/time/now`, and prints the `full_timestamp` and `year` fields from the JSON response.
+
+The ESP32 example is in [`examples/ESP32/basic-read-time.ino`](examples/ESP32/basic-read-time.ino). Select an ESP32 board and provide the same Wi-Fi and schema values.
+
+## API
+
+| Method | Description |
+| --- | --- |
+| `ApexBridge(String schema, String base_path, Client &client)` | Constructs a client for the given schema, base path, and caller-configured network client. |
+| `void setToken(String token)` | Sets the Bearer token used for subsequent requests. |
+| `String prepareURL(String module, String resource)` | Builds and stores `base_path/schema/module/resource`. |
+| `String prepareURL(String schema, String module, String resource)` | Builds and stores a URL using the provided schema. |
+| `void addParameter(String param, String value)` | Appends a query parameter to the stored URL. |
+| `void addParameter(String &url, String param, String value)` | Appends a query parameter to the supplied URL. |
+| `void addPath(String path)` | Appends a path segment to the stored URL. |
+| `void addPath(String &url, String path)` | Appends a path segment to the supplied URL. |
+| `DynamicJsonDocument sendRequest(const char *method = "GET")` | Sends a request to the stored URL without a caller-supplied payload. |
+| `DynamicJsonDocument sendRequest(DynamicJsonDocument payload, const char *method = "GET")` | Sends a request with a JSON payload to the stored URL. |
+| `DynamicJsonDocument sendRequest(const char *url, DynamicJsonDocument payload, const char *method = "GET")` | Sends a request with a JSON payload to the supplied URL. |
+
+Example request setup:
+
 ```cpp
-#include "ApexBridge.h"
-#include <ESP8266WiFi.h>
-#include <WiFiClientSecure.h>
-```
-
-### 2️⃣ Define WiFi Credentials
-```cpp
-String ssid = "<your-ssid>";
-String password = "<your-password>";
-```
-
-### 3️⃣ Set Up the Secure Client
-```cpp
-X509List cert(ORACLE_APEX_CERTIFICATE);
-WiFiClientSecure clientApex;
-```
-
-### 4️⃣ Initialize ApexBridge
-```cpp
-String schema = "<your-schema>";
-String base_path = "/pls/apex";
-ApexBridge apex = ApexBridge(schema, base_path, clientApex);
-```
-
-### 5️⃣ Connect to WiFi
-```cpp
-void connectWifi(const char* ssid, const char* pwd) {
-    WiFi.mode(WIFI_STA);
-    WiFi.begin(ssid, pwd);
-    while (WiFi.status() != WL_CONNECTED) {
-        delay(500);
-    }
-    Serial.println("WiFi Connected");
-}
-```
-
-### 6️⃣ Send a Request
-```cpp
-apex.prepareURL("time", "now");
-DynamicJsonDocument doc = apex.sendRequest("GET");
-Serial.println(doc["full_timestamp"].as<String>());
-```
-
-## 📖 API Reference
-
-### `void setToken(String token)`
-Sets the authentication token for API requests.
-
-### `String prepareURL(String module, String resource)`
-Builds the full URL using the schema and provided module/resource.
-
-### `DynamicJsonDocument sendRequest(const char* method)`
-Sends a request using the specified HTTP method (`GET` or `POST`).
-
-### `void addParameter(String param, String value)`
-Adds query parameters to the request URL.
-
-## 🛠 Example Use Case
-```cpp
-apex.setToken("your-jwt-token");
+ApexBridge apex("<your-schema>", "/pls/apex", clientApex);
+apex.setToken("<your-bearer-token>"); // Omit when the endpoint does not require authentication.
 apex.prepareURL("sensor", "data");
 apex.addParameter("id", "123");
-DynamicJsonDocument response = apex.sendRequest("GET");
+
+DynamicJsonDocument response = apex.sendRequest();
 Serial.println(response["status"].as<String>());
 ```
 
-## 📜 License
-This project is licensed under the MIT License. See `LICENSE` for details.
+For POST requests, create a `DynamicJsonDocument`, populate it, and pass it to `sendRequest(payload, "POST")`.
 
-## 📬 Contact & Support
-- **Author**: Ata Can Yaymacı
-- **Medium**: [@atacanymc](https://medium.com/@atacanymc)
-- **GitHub**: [AtaCanYmc](https://github.com/AtaCanYmc)
+## Request behavior
 
-If you find this library useful, consider giving it a ⭐ on GitHub!
+- The library connects to `apex.oracle.com` on port `443`.
+- Supported method strings are uppercase `GET` and `POST`.
+- Query parameter names and values are appended as provided. ApexBridge does not URL-encode them.
+- Responses are returned as `DynamicJsonDocument` with a capacity of 1024 bytes.
+- ApexBridge does not expose the HTTP status code or JSON deserialization errors. A connection failure or an unusable response can therefore appear as an empty document.
+- The response reader waits up to five seconds for data. It prints received response bodies to `Serial`; timeout messages appear only when `BRIDGE_DEBUG` is enabled.
 
----
+## Examples
 
-🚀 *Happy coding with ApexBridge!*
+The repository includes sketches for both supported board families:
 
+- [ESP8266 basic time request](examples/ESP8266/basic-read-time.ino)
+- [ESP32 basic time request](examples/ESP32/basic-read-time.ino)
+
+Both sketches use the `time/now` APEX resource and expect the response to contain `full_timestamp` and `year` fields.
+
+## PlatformIO
+
+The PlatformIO configuration builds the library for ESP8266 and ESP32 and provides native unit tests for URL construction, GET authentication and JSON parsing, and POST payload serialization.
+
+```sh
+pio run -e esp8266
+pio run -e esp32
+pio test -e native
+```
+
+The native tests use a fake Arduino client and do not require a board, Wi-Fi credentials, or an APEX endpoint.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for verification and pull request guidance. Report vulnerabilities as described in [SECURITY.md](SECURITY.md), not in a public issue.
+
+## License
+
+This project is distributed under the MIT License. See [`LICENSE`](LICENSE).

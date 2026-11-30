@@ -1,0 +1,21 @@
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*~
+
+# Build output
+build/
+cmake-build-*/
+.pio/
+*.o
+*.a
+*.elf
+*.hex
+*.bin
+*.map
+*.d
+
+# Operating system files
+.DS_Store
+Thumbs.db

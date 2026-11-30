@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible problem with ApexBridge.
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Board and framework
+      description: Include the board model and Arduino core version if known.
+    validations:
+      required: true
+  - type: input
+    id: library-version
+    attributes:
+      label: ApexBridge version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include a minimal sketch or steps that reproduce the problem. Remove credentials and tokens.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Build output or serial log
+      description: Remove Wi-Fi credentials, tokens, and private endpoint details before posting.
+      render: text
+    validations:
+      required: false
