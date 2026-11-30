@@ -5,8 +5,15 @@
       "release-type": "simple",
       "component": "ApexBridge",
       "extra-files": [
-        "library.json",
-        "library.properties"
+        {
+          "type": "json",
+          "path": "library.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "generic",
+          "path": "library.properties"
+        }
       ]
     }
   }

@@ -111,6 +111,7 @@ pio test -e native
 ```
 
 The native tests use a fake Arduino client and do not require a board, Wi-Fi credentials, or an APEX endpoint.
+Run `make help` to see the equivalent Make targets, or `make check` to run the native tests followed by both board builds.
 
 ## Contributing and security
 
