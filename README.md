@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.jpg" alt="ApexBridge logo" width="120" />
+</p>
+
 # ApexBridge
 
 [![CI](https://github.com/AtaCanYmc/ApexBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/ApexBridge/actions/workflows/ci.yml)
@@ -82,6 +86,8 @@ Serial.println(response["status"].as<String>());
 
 For POST requests, create a `DynamicJsonDocument`, populate it, and pass it to `sendRequest(payload, "POST")`.
 
+See the [full documentation](docs/README.md) for [architecture details](docs/architecture.md), the [API reference](docs/api-reference.md), and [troubleshooting](docs/examples-and-troubleshooting.md).
+
 ## Request behavior
 
 - The library connects to `apex.oracle.com` on port `443`.
@@ -95,8 +101,14 @@ For POST requests, create a `DynamicJsonDocument`, populate it, and pass it to `
 
 The repository includes sketches for both supported board families:
 
-- [ESP8266 basic time request](examples/ESP8266/basic-read-time.ino)
-- [ESP32 basic time request](examples/ESP32/basic-read-time.ino)
+- ESP8266:
+  - [basic-read-time.ino](examples/ESP8266/basic-read-time.ino)
+  - [post-sensor-data.ino](examples/ESP8266/post-sensor-data.ino)
+  - [get-with-params.ino](examples/ESP8266/get-with-params.ino)
+- ESP32:
+  - [basic-read-time.ino](examples/ESP32/basic-read-time.ino)
+  - [post-sensor-data.ino](examples/ESP32/post-sensor-data.ino)
+  - [get-with-params.ino](examples/ESP32/get-with-params.ino)
 
 Both sketches use the `time/now` APEX resource and expect the response to contain `full_timestamp` and `year` fields.
 
