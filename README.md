@@ -5,6 +5,8 @@
 # ApexBridge
 
 [![CI](https://github.com/AtaCanYmc/ApexBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/ApexBridge/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/AtaCanYmc/ApexBridge)](https://github.com/AtaCanYmc/ApexBridge/releases)
+[![License: MIT](https://img.shields.io/github/license/AtaCanYmc/ApexBridge)](LICENSE)
 
 ApexBridge is an Arduino C++ library for ESP8266 and ESP32 boards. It sends HTTPS GET and POST requests to Oracle APEX RESTful Service endpoints and parses JSON responses with ArduinoJson.
 
